@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TICKER}} {{DIRECTION}} 期权策略 · {{EXPIRY}}</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:#F4F6F8;color:#1A1F26;line-height:1.75;font-size:15px;-webkit-font-smoothing:antialiased}
+  .page{max-width:1080px;margin:0 auto;background:#FFF;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+
+  header{background:linear-gradient(135deg,#1B3A52 0%,#2C5F8A 100%);color:#FFF;padding:40px 48px 34px}
+  .kicker{font-size:12px;letter-spacing:2.5px;color:#9FC3DC;margin-bottom:14px;font-weight:500}
+  h1{font-size:27px;font-weight:700;letter-spacing:.5px;line-height:1.35;margin-bottom:6px}
+  .sub{font-size:14px;color:#C5DAE8;margin-bottom:26px}
+  .quote{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+  .price{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1}
+  .chg{font-size:17px;font-weight:600;color:#FF8A80;padding-bottom:4px}
+  .meta-row{display:flex;gap:34px;margin-top:22px;flex-wrap:wrap;font-size:12.5px}
+  .meta-row div{color:#9FC3DC}
+  .meta-row b{display:block;color:#FFF;font-size:15px;font-weight:600;margin-top:3px;letter-spacing:.3px}
+
+  main{padding:44px 48px 20px}
+  section{margin-bottom:52px}
+  h2{font-size:19px;font-weight:700;color:#1B3A52;padding-bottom:11px;border-bottom:2px solid #2C5F8A;
+     margin-bottom:24px;display:flex;align-items:baseline;gap:11px}
+  h2 .num{font-size:12px;color:#FFF;background:#2C5F8A;width:23px;height:23px;border-radius:4px;
+          display:inline-flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+  h3{font-size:15.5px;font-weight:700;color:#2C5F8A;margin:26px 0 11px}
+  p{margin-bottom:13px;text-align:justify}
+  .lead{font-size:15.5px;color:#33404D;border-left:3px solid #B8894A;padding-left:16px;margin-bottom:22px}
+
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+  .card{background:#F7F9FB;border:1px solid #E3E9EF;border-radius:8px;padding:17px 16px}
+  .card .lbl{font-size:11.5px;color:#6B7B8C;margin-bottom:7px;letter-spacing:.3px}
+  .card .val{font-size:23px;font-weight:700;color:#1B3A52;letter-spacing:-.5px}
+  .card .note{font-size:11px;color:#8A98A6;margin-top:5px;line-height:1.5}
+  .card.warn .val{color:#C0392B}
+  .card.good .val{color:#1E7B4D}
+
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px}
+  th{background:#EDF2F6;color:#1B3A52;font-weight:600;text-align:left;padding:11px 12px;
+     border-bottom:2px solid #C9D6E0;font-size:12.5px;letter-spacing:.2px}
+  td{padding:10px 12px;border-bottom:1px solid #E9EEF2;vertical-align:top}
+  tr:hover td{background:#FAFCFD}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .hi{background:#FFF9F0 !important;font-weight:600}
+
+  .callout{background:#FFF9F0;border-left:4px solid #B8894A;padding:16px 20px;border-radius:0 6px 6px 0;margin:20px 0}
+  .callout.blue{background:#F2F7FB;border-left-color:#2C5F8A}
+  .callout.red{background:#FDF3F2;border-left-color:#C0392B}
+  .callout .t{font-weight:700;font-size:13.5px;margin-bottom:6px;color:#1B3A52}
+  .callout p{font-size:13.5px;margin-bottom:6px}
+  .callout p:last-child{margin-bottom:0}
+
+  .fig{margin:26px 0;background:#FAFBFC;border:1px solid #E9EEF2;border-radius:8px;padding:20px 18px 12px}
+  .fig-cap{font-size:11.5px;color:#6B7B8C;margin-top:10px;padding-top:9px;border-top:1px dashed #DCE4EB}
+  svg{display:block;width:100%;height:auto}
+
+  .prob{margin:16px 0}
+  .prob-row{display:flex;align-items:center;gap:14px;margin-bottom:11px;font-size:13.5px}
+  .prob-lbl{width:150px;color:#33404D;flex-shrink:0}
+  .prob-bar{flex:1;height:24px;background:#EDF2F6;border-radius:4px;overflow:hidden}
+  .prob-fill{height:100%;background:linear-gradient(90deg,#2C5F8A,#4A87B8);border-radius:4px}
+  .prob-fill.hot{background:linear-gradient(90deg,#B35B4E,#D0786A)}
+  .prob-val{width:52px;text-align:right;font-weight:700;color:#1B3A52;font-variant-numeric:tabular-nums}
+
+  .tl{position:relative;margin:26px 0 8px;padding-left:26px}
+  .tl::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:#D5DFE7}
+  .tl-item{position:relative;margin-bottom:20px}
+  .tl-item::before{content:'';position:absolute;left:-23px;top:6px;width:10px;height:10px;border-radius:50%;
+                   background:#FFF;border:2.5px solid #2C5F8A}
+  .tl-item.key::before{background:#C0392B;border-color:#C0392B;box-shadow:0 0 0 3px rgba(192,57,43,.12)}
+  .tl-date{font-size:12px;font-weight:700;color:#2C5F8A;letter-spacing:.4px}
+  .tl-item.key .tl-date{color:#C0392B}
+  .tl-title{font-size:14px;font-weight:600;color:#1A1F26;margin:2px 0 3px}
+  .tl-desc{font-size:12.5px;color:#5F6F7E;line-height:1.65}
+
+  .opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:22px 0}
+  .opt{border:1px solid #E3E9EF;border-radius:8px;overflow:hidden;background:#FFF}
+  .opt.pick{border-color:#2C5F8A;border-width:2px;box-shadow:0 2px 10px rgba(44,95,138,.10)}
+  .opt-h{padding:13px 16px;background:#F7F9FB;border-bottom:1px solid #E3E9EF}
+  .opt.pick .opt-h{background:#EDF4F9}
+  .opt-h .role{font-size:10.5px;letter-spacing:1.2px;color:#6B7B8C;font-weight:600}
+  .opt-h .strike{font-size:22px;font-weight:700;color:#1B3A52;margin-top:2px}
+  .opt-b{padding:14px 16px;font-size:13px}
+  .opt-b .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted #EDF2F6}
+  .opt-b .row:last-child{border-bottom:0}
+  .opt-b .row span:first-child{color:#6B7B8C}
+  .opt-b .row b{font-variant-numeric:tabular-nums;color:#1A1F26}
+
+  footer{background:#1B3A52;color:#8FA9BD;padding:26px 48px;font-size:11.5px;line-height:1.8}
+  footer b{color:#C5DAE8}
+
+  @media(max-width:820px){
+    main,header{padding-left:22px;padding-right:22px}
+    .cards,.opt-grid{grid-template-columns:1fr 1fr}
+    h1{font-size:21px}.price{font-size:34px}
+    table{font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ========== 头部：标的价格必须并列收盘价与夜盘价 ========== -->
+<header>
+  <div class="kicker">{{EXCHANGE}} · {{TICKER}} · 事件驱动期权策略</div>
+  <h1>{{HEADLINE}}<!-- 一句话说清这次赌什么，例："12月15日解禁：3.03亿股，占现有流通盘的23%" --></h1>
+  <div class="sub">{{SUBTITLE}}<!-- 副标题：事件 + 期权方向 + 到期日 --></div>
+  <div class="quote">
+    <div class="price">${{CLOSE}}</div>
+    <div class="chg">{{CHG}}<span style="font-size:12px;color:#9FC3DC;margin-left:10px;font-weight:400">{{CLOSE_DATE}} 收盘</span></div>
+  </div>
+  <div class="meta-row">
+    <div>关键位 1<b>{{K1}}</b></div>
+    <div>关键位 2<b>{{K2}}</b></div>
+    <div>ATM 隐含波动率<b>{{IV}}</b></div>
+    <div>到期日<b>{{EXPIRY}}</b></div>
+  </div>
+  <div style="margin-top:14px;font-size:11px;color:#7F9BB0;">{{PRICE_NOTE}}<!-- 说明期权按哪个价格定价、两个口径为何不可混用 --></div>
+</header>
+
+<main>
+
+<!-- 可选：前提纠正。若用户的认知有硬伤（如把加息当降息），放最前面 -->
+<section>
+  <div class="callout red">
+    <div class="t">先说一个必须纠正的前提：{{CORRECTION_TITLE}}</div>
+    <p>{{CORRECTION_BODY}}</p>
+  </div>
+</section>
+
+<!-- ========== 1. 事件解剖 ========== -->
+<section>
+  <h2><span class="num">1</span>{{SECTION1_TITLE}}</h2>
+  <p class="lead">{{SECTION1_LEAD}}<!-- 一段话说清核心事实与量化 --></p>
+
+  <div class="cards">
+    <div class="card"><div class="lbl">指标 A</div><div class="val">{{V}}</div><div class="note">{{NOTE}}</div></div>
+    <div class="card warn"><div class="lbl">指标 B</div><div class="val">{{V}}</div><div class="note">{{NOTE}}</div></div>
+    <div class="card"><div class="lbl">指标 C</div><div class="val">{{V}}</div><div class="note">{{NOTE}}</div></div>
+    <div class="card"><div class="lbl">指标 D</div><div class="val">{{V}}</div><div class="note">{{NOTE}}</div></div>
+  </div>
+
+  <h3>{{SUB1}}</h3>
+  <table>
+    <thead><tr><th style="width:30%">列 1</th><th style="width:25%">列 2</th><th class="num" style="width:15%">列 3</th><th>列 4</th></tr></thead>
+    <tbody>
+      <tr><td>—</td><td>—</td><td class="num">—</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="fig">
+    <!-- 用 option_calc.py 或手写 SVG，viewBox 固定 900x400 -->
+    {{SVG_1}}
+    <div class="fig-cap">{{FIG1_CAP}}</div>
+  </div>
+
+  <div class="callout">
+    <div class="t">{{CALLOUT1_TITLE}}</div>
+    <p>{{CALLOUT1_BODY}}</p>
+  </div>
+</section>
+
+<!-- ========== 2. 概率与情景 ========== -->
+<section>
+  <h2><span class="num">2</span>{{SECTION2_TITLE}}</h2>
+  <p class="lead">{{SECTION2_LEAD}}<!-- 给出主判断 + 四个概率数字 --></p>
+
+  <div class="prob">
+    <div class="prob-row"><div class="prob-lbl">{{P1_LABEL}}</div>
+      <div class="prob-bar"><div class="prob-fill hot" style="width:{{P1}}%"></div></div>
+      <div class="prob-val">{{P1}}%</div></div>
+    <div class="prob-row"><div class="prob-lbl">{{P2_LABEL}}</div>
+      <div class="prob-bar"><div class="prob-fill" style="width:{{P2}}%"></div></div>
+      <div class="prob-val">{{P2}}%</div></div>
+    <div class="prob-row"><div class="prob-lbl">{{P3_LABEL}}</div>
+      <div class="prob-bar"><div class="prob-fill" style="width:{{P3}}%"></div></div>
+      <div class="prob-val">{{P3}}%</div></div>
+    <div class="prob-row"><div class="prob-lbl">{{P4_LABEL}}</div>
+      <div class="prob-bar"><div class="prob-fill" style="width:{{P4}}%"></div></div>
+      <div class="prob-val">{{P4}}%</div></div>
+  </div>
+  <p style="font-size:12.5px;color:#6B7B8C">四档为独立事件的单点估计，<b>非互斥、不加总</b>。基于{{PROB_BASIS}}，非期权隐含概率反解。参考：期权市场隐含波动 ±{{IMPLIED_MOVE}}%。</p>
+
+  <h3>支持{{DIRECTION_CN}}的因素</h3>
+  <table>
+    <thead><tr><th style="width:24%">因素</th><th>机制与量化</th></tr></thead>
+    <tbody><tr><td><b>—</b></td><td>—</td></tr></tbody>
+  </table>
+
+  <h3>反向因素</h3>
+  <table>
+    <thead><tr><th style="width:24%">因素</th><th>机制与量化</th></tr></thead>
+    <tbody><tr><td><b>—</b></td><td>—</td></tr></tbody>
+  </table>
+</section>
+
+<!-- ========== 3. 期权方案 ========== -->
+<section>
+  <h2><span class="num">3</span>{{SECTION3_TITLE}}</h2>
+  <p class="lead">{{SECTION3_LEAD}}<!-- 先给真实盘口：某档的 last/bid/ask/IV/volume，再用它校准 --></p>
+
+  <div class="opt-grid">
+    <div class="opt pick">
+      <div class="opt-h"><div class="role">主推 · Delta {{D}}</div><div class="strike">${{K}} {{TYPE}}</div></div>
+      <div class="opt-b">
+        <div class="row"><span>成本</span><b>${{PRICE}} / 股</b></div>
+        <div class="row"><span>每张</span><b>${{COST}}</b></div>
+        <div class="row"><span>盈亏平衡</span><b>${{BE}}</b></div>
+        <div class="row"><span>需要变动</span><b style="color:#C0392B">{{MOVE}}</b></div>
+        <div class="row"><span>关键位 1 损益</span><b style="color:#1E7B4D">{{PNL1}}</b></div>
+        <div class="row"><span>关键位 2 损益</span><b style="color:#1E7B4D">{{PNL2}}</b></div>
+      </div>
+    </div>
+    <!-- 另外两张卡同上结构 -->
+  </div>
+
+  <h3>报价表</h3>
+  <table>
+    <thead><tr><th class="num">行权价</th><th class="num">真实 IV</th><th class="num">理论价</th><th class="num">盈亏平衡</th><th class="num">需变动</th><th class="num">实际盘口</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout red">
+    <div class="t">盘口流动性警告（有 bid=0 的行权价时必写）</div>
+    <p>{{LIQUIDITY_WARNING}}</p>
+  </div>
+
+  <div class="fig">
+    {{SVG_PAYOFF}}<!-- option_calc.py payoff --chart 生成，直接粘 -->
+    <div class="fig-cap">{{FIG_PAYOFF_CAP}}</div>
+  </div>
+
+  <h3>更便宜的做法：价差</h3>
+  <p>{{SPREAD_BODY}}</p>
+  <table>
+    <thead><tr><th>到期股价</th><th class="num">方案 A</th><th class="num">方案 B</th><th class="num">价差</th></tr></thead>
+    <tbody><tr><td>—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tbody>
+  </table>
+</section>
+
+<!-- ========== 4. 事件日历 ========== -->
+<section>
+  <h2><span class="num">4</span>到期日前的每一颗雷</h2>
+  <p class="lead">{{CALENDAR_LEAD}}</p>
+
+  <div class="tl">
+    <div class="tl-item key">
+      <div class="tl-date">{{DATE}}（{{TZ}}）</div>
+      <div class="tl-title">{{EVENT}}</div>
+      <div class="tl-desc">{{DESC}}<!-- 含预期值、前值、市场定价概率、对仓位的含义 --></div>
+    </div>
+    <!-- 按日期升序排列，关键节点加 class="key" -->
+  </div>
+
+  <h3>利率/事件概率定价</h3>
+  <table>
+    <thead><tr><th>时点</th><th class="num">最可能结果</th><th class="num">概率</th><th class="num">隐含值</th></tr></thead>
+    <tbody><tr class="hi"><td>—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr></tbody>
+  </table>
+</section>
+
+<!-- ========== 5. 执行清单 ========== -->
+<section>
+  <h2><span class="num">5</span>怎么执行</h2>
+  <table>
+    <thead><tr><th style="width:18%">环节</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr><td><b>建仓时点</b></td><td>{{ENTRY}}</td></tr>
+      <tr><td><b>行权价</b></td><td>{{STRIKE_ADVICE}}</td></tr>
+      <tr><td><b>挂单方式</b></td><td>必须<b>限价单</b>，挂在 {{LIMIT_PRICE}}。市价单在 {{SPREAD_PCT}} 的价差里成交，一进场就亏 {{LOSS_PCT}}%</td></tr>
+      <tr><td><b>仓位</b></td><td>按"权利金全部亏光"来定。纯事件博弈，单笔不超过总仓位 {{POSITION}}%</td></tr>
+      <tr><td><b>止盈</b></td><td>{{TAKE_PROFIT}}</td></tr>
+      <tr><td><b>止损</b></td><td>{{STOP_LOSS}}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout red">
+    <div class="t">三个必须知道的风险</div>
+    <p><b>① 波动率塌陷。</b>{{IV_RISK}}</p>
+    <p><b>② 反向催化剂。</b>{{COUNTER_CATALYST}}</p>
+    <p><b>③ 已被定价的部分。</b>{{PRICED_IN}}</p>
+  </div>
+
+  <div class="callout">
+    <div class="t">一句话总结</div>
+    <p>{{BOTTOM_LINE}}</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <b>数据口径</b>：{{DATA_NOTE}}<br>
+  <b>免责</b>：本文为事件与定价分析，不构成投资建议。期权买方最大损失为权利金，但仍可能全额亏损。实际下单前请核对最新报价与自身风险承受能力。
+</footer>
+
+</div>
+</body>
+</html>
